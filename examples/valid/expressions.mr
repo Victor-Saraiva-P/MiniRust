@@ -1,0 +1,6 @@
+fn expressoes() {
+    let a: i32 = (2 + 3) * 4 - 6 / 2;
+    let b: bool = a >= 0;
+    let c: bool = true != false;
+    println!("{}", c);
+}

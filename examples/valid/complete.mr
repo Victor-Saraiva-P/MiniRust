@@ -1,0 +1,40 @@
+// Demonstra todos os comandos e operadores exigidos na primeira VA.
+fn calcular(a: i32, b: i32) -> i32 {
+    return (a + b) * 2 - 4 / 2;
+}
+
+fn ativo() -> bool {
+    return true;
+}
+
+fn imprimir(valor: i32) {
+    println!("{}", valor);
+}
+
+fn iniciar() {
+    println!("{}", 42);
+}
+
+fn main() {
+    iniciar();
+    let x: i32 = 0;
+    let limite: i32 = calcular(4, 3);
+    let ligado: bool = ativo();
+    let igual: bool = x == 0;
+    let diferente: bool = x != limite;
+    let maior: bool = limite > x;
+    let menorIgual: bool = x <= limite;
+    while x < limite {
+        x = x + 1;
+        if x == 3 {
+            continue;
+        }
+        if x >= 8 {
+            break;
+        } else {
+            imprimir(x);
+        }
+    }
+    println!("{}", ligado);
+    println!("{}", false);
+}

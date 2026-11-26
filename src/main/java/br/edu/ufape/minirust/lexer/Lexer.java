@@ -1,0 +1,90 @@
+package br.edu.ufape.minirust.lexer;
+
+import br.edu.ufape.minirust.diagnostics.Diagnostic;
+import br.edu.ufape.minirust.symbols.SymbolTable;
+import java.util.*;
+import java.util.regex.Pattern;
+
+public final class Lexer {
+    private record Rule(TokenType type, Pattern pattern) {}
+    private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/");
+    private static final Pattern INVALID_STRING = Pattern.compile("\"[^\"\\r\\n]*(?:\"|(?=\\r|\\n|\\z))");
+
+    private static final List<Rule> RULES = rules();
+
+    private static List<Rule> rules() {
+        List<Rule> rules = new ArrayList<>();
+        rules.add(new Rule(null, Pattern.compile("[ \\t\\r\\n]+")));
+        rules.add(new Rule(null, Pattern.compile("//[^\\r\\n]*")));
+        rules.add(new Rule(null, BLOCK_COMMENT));
+        // Em empate, palavras-chave têm prioridade sobre IDENT.
+        for (TokenType type : TokenType.values()) {
+            if (type.isLiteral()) rules.add(new Rule(type, Pattern.compile(Pattern.quote(type.getGrammarSymbol()))));
+        }
+        rules.add(new Rule(TokenType.IDENT, Pattern.compile("[A-Za-z][A-Za-z0-9_]*")));
+        rules.add(new Rule(TokenType.NUM, Pattern.compile("[0-9]+")));
+        rules.add(new Rule(TokenType.FORMATO, Pattern.compile(Pattern.quote("\"{}\""))));
+        return List.copyOf(rules);
+    }
+
+    public LexicalResult analyze(String source) {
+        List<Token> tokens = new ArrayList<>();
+        List<Diagnostic> diagnostics = new ArrayList<>();
+        SymbolTable symbols = new SymbolTable();
+        int offset = 0, line = 1, column = 1;
+        while (offset < source.length()) {
+            Rule best = null;
+            int length = 0;
+            if (source.startsWith("/*", offset) &&
+                    !BLOCK_COMMENT.matcher(source).region(offset, source.length()).lookingAt()) {
+                diagnostics.add(error(line, column, "Comentário de bloco não terminado.", "/*"));
+                break;
+            }
+            // Maximal munch: todos os padrões começam exatamente no cursor.
+            for (Rule rule : RULES) {
+                var matcher = rule.pattern().matcher(source).region(offset, source.length());
+                if (matcher.lookingAt() && matcher.end() - offset > length) {
+                    best = rule;
+                    length = matcher.end() - offset;
+                }
+            }
+            if (best == null) {
+                var invalidString = INVALID_STRING.matcher(source).region(offset, source.length());
+                boolean string = source.charAt(offset) == '"' && invalidString.lookingAt();
+                length = string ? invalidString.end() - offset : Character.charCount(source.codePointAt(offset));
+                String invalid = source.substring(offset, offset + length);
+                diagnostics.add(error(line, column,
+                        string ? "Formato de impressão inválido; somente \"{}\" é permitido." : "Caractere inválido.",
+                        invalid));
+            } else if (best.type() != null) {
+                Token token = new Token(best.type(), source.substring(offset, offset + length), line, column);
+                tokens.add(token);
+                symbols.register(token);
+            }
+            for (int i = offset; i < offset + length; i++) {
+                char c = source.charAt(i);
+                if (c == '\r') { line++; column = 1; }
+                else if (c == '\n') {
+                    if (i == 0 || source.charAt(i - 1) != '\r') line++;
+                    column = 1;
+                } else if (!Character.isLowSurrogate(c)) column++;
+            }
+            offset += length;
+        }
+        // Mesmo em caso de erro léxico, o EOF representa o fim real do texto.
+        for (int i = offset; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '\r') { line++; column = 1; }
+            else if (c == '\n') {
+                if (i == 0 || source.charAt(i - 1) != '\r') line++;
+                column = 1;
+            } else if (!Character.isLowSurrogate(c)) column++;
+        }
+        tokens.add(new Token(TokenType.EOF, "", line, column));
+        return new LexicalResult(tokens, symbols.entries(), diagnostics);
+    }
+
+    private Diagnostic error(int line, int column, String message, String found) {
+        return new Diagnostic(Diagnostic.Phase.LEXICAL, line, column, message, found, List.of(), null);
+    }
+}

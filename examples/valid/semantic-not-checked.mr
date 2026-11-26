@@ -1,0 +1,8 @@
+// Sintaticamente válido; os problemas de tipo, escopo e fluxo
+// serão tratados na segunda VA.
+fn exemplo() -> i32 {
+    let x: i32 = true;
+    naoDeclarada = 10;
+    break;
+    return false;
+}

@@ -1,0 +1,11 @@
+fn identidade(x: i32) -> i32 {
+    return x;
+}
+
+fn vazio() {}
+
+fn outra() {
+    vazio();
+    let resultado: i32 = identidade(10);
+    println!("{}", resultado);
+}
