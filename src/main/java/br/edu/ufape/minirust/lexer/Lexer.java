@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 
 public final class Lexer {
     private record Rule(TokenType type, Pattern pattern) {}
+    private record Position(int line, int column) {}
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/");
     private static final Pattern INVALID_STRING = Pattern.compile("\"[^\"\\r\\n]*(?:\"|(?=\\r|\\n|\\z))");
 
@@ -31,13 +32,14 @@ public final class Lexer {
         List<Token> tokens = new ArrayList<>();
         List<Diagnostic> diagnostics = new ArrayList<>();
         SymbolTable symbols = new SymbolTable();
-        int offset = 0, line = 1, column = 1;
+        int offset = 0;
+        Position position = new Position(1, 1);
         while (offset < source.length()) {
             Rule best = null;
             int length = 0;
             if (source.startsWith("/*", offset) &&
                     !BLOCK_COMMENT.matcher(source).region(offset, source.length()).lookingAt()) {
-                diagnostics.add(error(line, column, "Comentário de bloco não terminado.", "/*"));
+                diagnostics.add(error(position.line(), position.column(), "Comentário de bloco não terminado.", "/*"));
                 break;
             }
             // Maximal munch: todos os padrões começam exatamente no cursor.
@@ -53,26 +55,28 @@ public final class Lexer {
                 boolean string = source.charAt(offset) == '"' && invalidString.lookingAt();
                 length = string ? invalidString.end() - offset : Character.charCount(source.codePointAt(offset));
                 String invalid = source.substring(offset, offset + length);
-                diagnostics.add(error(line, column,
+                diagnostics.add(error(position.line(), position.column(),
                         string ? "Formato de impressão inválido; somente \"{}\" é permitido." : "Caractere inválido.",
                         invalid));
             } else if (best.type() != null) {
-                Token token = new Token(best.type(), source.substring(offset, offset + length), line, column);
+                Token token = new Token(best.type(), source.substring(offset, offset + length),
+                        position.line(), position.column());
                 tokens.add(token);
                 symbols.register(token);
             }
-            for (int i = offset; i < offset + length; i++) {
-                char c = source.charAt(i);
-                if (c == '\r') { line++; column = 1; }
-                else if (c == '\n') {
-                    if (i == 0 || source.charAt(i - 1) != '\r') line++;
-                    column = 1;
-                } else if (!Character.isLowSurrogate(c)) column++;
-            }
+            position = advancePosition(source, offset, offset + length, position);
             offset += length;
         }
         // Mesmo em caso de erro léxico, o EOF representa o fim real do texto.
-        for (int i = offset; i < source.length(); i++) {
+        position = advancePosition(source, offset, source.length(), position);
+        tokens.add(new Token(TokenType.EOF, "", position.line(), position.column()));
+        return new LexicalResult(tokens, symbols.entries(), diagnostics);
+    }
+
+    private Position advancePosition(String source, int start, int end, Position position) {
+        int line = position.line();
+        int column = position.column();
+        for (int i = start; i < end; i++) {
             char c = source.charAt(i);
             if (c == '\r') { line++; column = 1; }
             else if (c == '\n') {
@@ -80,8 +84,7 @@ public final class Lexer {
                 column = 1;
             } else if (!Character.isLowSurrogate(c)) column++;
         }
-        tokens.add(new Token(TokenType.EOF, "", line, column));
-        return new LexicalResult(tokens, symbols.entries(), diagnostics);
+        return new Position(line, column);
     }
 
     private Diagnostic error(int line, int column, String message, String found) {

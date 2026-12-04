@@ -46,6 +46,21 @@ class LexerTest {
         assertEquals(100_003, result.tokens().getLast().column());
     }
 
+    @Test void eofPositionAfterUnterminatedMultilineComment() {
+        var result = lexer.analyze("let\r\n/* a\r\nb\n\uD83D\uDE00");
+        assertEquals(1, result.diagnostics().size());
+        assertEquals(2, result.diagnostics().getFirst().line());
+        assertEquals(1, result.diagnostics().getFirst().column());
+        assertEquals(new Token(TokenType.EOF, "", 4, 2), result.tokens().getLast());
+    }
+
+    @Test void positionsAfterSupplementaryCharacter() {
+        var result = lexer.analyze("/* \uD83D\uDE00 */x");
+        assertTrue(result.success());
+        assertEquals(new Token(TokenType.IDENT, "x", 1, 8), result.tokens().getFirst());
+        assertEquals(new Token(TokenType.EOF, "", 1, 9), result.tokens().getLast());
+    }
+
     @Test void lexicalRecovery() {
         var result = lexer.analyze("@ # let");
         assertEquals(2, result.diagnostics().size());
