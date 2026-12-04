@@ -1,5 +1,13 @@
 target/
-.idea/
+# Configurações compartilhadas do IntelliJ (somente arquivos de projeto).
+.idea/*
+!.idea/.gitignore
+!.idea/compiler.xml
+!.idea/encodings.xml
+!.idea/inspectionProfiles/
+!.idea/misc.xml
+!.idea/runConfigurations/
+!.idea/vcs.xml
 *.iml
 .classpath
 .project

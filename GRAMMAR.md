@@ -52,9 +52,3 @@ O primeiro não terminal é o símbolo inicial. Os terminais literais estão ent
 - Palavras-chave não são identificadores. `println!` é um único token.
 - Espaços, tabulações, quebras de linha, comentários `//` e `/* ... */` são descartados. Comentários de bloco não se aninham; ausência do delimitador final é erro léxico.
 - EOF é o marcador de fim de entrada ($), não um símbolo escrito no programa.
-
-## Limites da linguagem
-
-Não há operadores unários, operadores lógicos, strings genéricas, inferência de tipos,
-`else if`, comparação encadeada, declaração sem inicialização ou exigência de função main.
-A gramática descreve sintaxe, não regras de tipos, escopo ou fluxo de controle.

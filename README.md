@@ -16,6 +16,21 @@ Sem Mise, configure o JDK 21 e Maven no ambiente e execute `mvn clean verify` e 
 
 O JAR é autocontido em relação às dependências de execução. Lombok é usado durante a compilação; JUnit 5 é utilizado nos testes.
 
+## IntelliJ IDEA
+
+Abra o projeto pelo `pom.xml` e importe o projeto Maven. Em **File > Project Structure > Project SDK**, selecione um JDK 21. Se o SDK ainda não estiver cadastrado na IDE, adicione o JDK instalado pelo Mise (o comando `mise where java` informa seu caminho) com o nome `21`.
+
+As configurações compartilhadas estão em `.idea/runConfigurations/` e aparecem no seletor de execução da IDE:
+
+| Grupo | Perfis |
+|---|---|
+| Programas válidos | Programa completo, funções, expressões e sintaxe válida com erros semânticos |
+| Programas inválidos | Erros léxicos, erros sintáticos com recuperação, sintaxe não suportada e comentário não fechado |
+| Inspeção | Tokens e símbolos, FIRST/FOLLOW, tabela LL(1), rastreamento, CST e inspeção completa |
+| Testes | Todos os testes JUnit |
+
+Os perfis de aplicação executam a classe `Main` diretamente, permitindo usar Run ou Debug sem gerar o JAR manualmente. Os programas inválidos devem encerrar com código 1; isso é o resultado esperado. O exemplo com erros exclusivamente semânticos deve encerrar com código 0 nesta VA.
+
 ## Inspeção
 
 ```bash

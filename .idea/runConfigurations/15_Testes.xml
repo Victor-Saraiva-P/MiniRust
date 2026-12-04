@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="15 - Todos os testes (JUnit)" type="JUnit" factoryName="JUnit" folderName="04 - Testes">
+    <module name="minirust" />
+    <option name="PACKAGE_NAME" value="br.edu.ufape.minirust" />
+    <option name="MAIN_CLASS_NAME" value="" />
+    <option name="METHOD_NAME" value="" />
+    <option name="TEST_OBJECT" value="package" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
