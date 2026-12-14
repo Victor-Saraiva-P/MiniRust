@@ -1,6 +1,8 @@
 package br.edu.ufape.minirust;
 
 import br.edu.ufape.minirust.lexer.Lexer;
+import br.edu.ufape.minirust.lexer.LexicalResult;
+import br.edu.ufape.minirust.parser.ParseResult;
 import br.edu.ufape.minirust.parser.Parser;
 import lombok.RequiredArgsConstructor;
 import java.util.Optional;
@@ -11,9 +13,13 @@ public final class Compiler {
     private final Parser parser;
 
     public CompilationResult compile(String source, boolean trace) {
-        var lexical = lexer.analyze(source);
-        var syntax = lexical.success() ? Optional.of(parser.parse(lexical.tokens(), trace))
-                : Optional.<br.edu.ufape.minirust.parser.ParseResult>empty();
-        return new CompilationResult(lexical, syntax);
+        LexicalResult lexical = lexer.analyze(source);
+
+        if (!lexical.success()) {
+            return new CompilationResult(lexical, Optional.empty());
+        }
+
+        ParseResult syntax = parser.parse(lexical.tokens(), trace);
+        return new CompilationResult(lexical, Optional.of(syntax));
     }
 }
