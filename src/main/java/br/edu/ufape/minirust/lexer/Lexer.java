@@ -3,28 +3,35 @@ package br.edu.ufape.minirust.lexer;
 import br.edu.ufape.minirust.diagnostics.Diagnostic;
 import br.edu.ufape.minirust.symbols.SymbolTable;
 import java.util.*;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class Lexer {
     private record Rule(TokenType type, Pattern pattern) {}
     private record Position(int line, int column) {}
+    private static final Pattern WHITESPACE = Pattern.compile("[ \\t\\r\\n]+");
+    private static final Pattern LINE_COMMENT = Pattern.compile("//[^\\r\\n]*");
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/");
     private static final Pattern INVALID_STRING = Pattern.compile("\"[^\"\\r\\n]*(?:\"|(?=\\r|\\n|\\z))");
+    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
+    private static final Pattern NUMBER = Pattern.compile("[0-9]+");
+    private static final Pattern PRINT_FORMAT = Pattern.compile(Pattern.quote("\"{}\""));
 
     private static final List<Rule> RULES = rules();
 
     private static List<Rule> rules() {
         List<Rule> rules = new ArrayList<>();
-        rules.add(new Rule(null, Pattern.compile("[ \\t\\r\\n]+")));
-        rules.add(new Rule(null, Pattern.compile("//[^\\r\\n]*")));
+        rules.add(new Rule(null, WHITESPACE));
+        rules.add(new Rule(null, LINE_COMMENT));
         rules.add(new Rule(null, BLOCK_COMMENT));
         // Em empate, palavras-chave têm prioridade sobre IDENT.
         for (TokenType type : TokenType.values()) {
             if (type.isLiteral()) rules.add(new Rule(type, Pattern.compile(Pattern.quote(type.getGrammarSymbol()))));
         }
-        rules.add(new Rule(TokenType.IDENT, Pattern.compile("[A-Za-z][A-Za-z0-9_]*")));
-        rules.add(new Rule(TokenType.NUM, Pattern.compile("[0-9]+")));
-        rules.add(new Rule(TokenType.FORMATO, Pattern.compile(Pattern.quote("\"{}\""))));
+        // Padrões próprios, após as palavras-chave para preservar a prioridade em empates.
+        rules.add(new Rule(TokenType.IDENT, IDENTIFIER));
+        rules.add(new Rule(TokenType.NUM, NUMBER));
+        rules.add(new Rule(TokenType.FORMATO, PRINT_FORMAT));
         return List.copyOf(rules);
     }
 
@@ -37,6 +44,7 @@ public final class Lexer {
         while (offset < source.length()) {
             Rule best = null;
             int length = 0;
+            // Verifica primeiro para não reconhecer um comentário não terminado como operadores / e *.
             if (source.startsWith("/*", offset) &&
                     !BLOCK_COMMENT.matcher(source).region(offset, source.length()).lookingAt()) {
                 diagnostics.add(error(position.line(), position.column(), "Comentário de bloco não terminado.", "/*"));
@@ -44,10 +52,24 @@ public final class Lexer {
             }
             // Maximal munch: todos os padrões começam exatamente no cursor.
             for (Rule rule : RULES) {
-                var matcher = rule.pattern().matcher(source).region(offset, source.length());
-                if (matcher.lookingAt() && matcher.end() - offset > length) {
-                    best = rule;
-                    length = matcher.end() - offset;
+                Pattern pattern = rule.pattern();
+                Matcher matcher = pattern.matcher(source);
+
+                matcher.region(offset, source.length());
+
+                boolean matches = matcher.lookingAt();
+
+                if (matches) {
+                    int start = offset;
+                    int end = matcher.end();
+
+                    String matchedLexeme = source.substring(start, end);
+                    int matchedLength = end - start;
+
+                    if (matchedLength > length) {
+                        best = rule;
+                        length = matchedLength;
+                    }
                 }
             }
             if (best == null) {
