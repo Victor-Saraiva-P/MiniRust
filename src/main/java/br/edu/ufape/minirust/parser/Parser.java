@@ -12,15 +12,15 @@ public final class Parser {
     private final FirstSet first;
     private final FollowSet follow;
     private final ParsingTable table;
-    private record Frame(String symbol, CstNode node) {}
+    private record Frame(String symbol, DerivationTreeNode node) {}
 
     public ParseResult parse(List<Token> tokens, boolean tracing) {
         if (tokens.isEmpty() || tokens.getLast().type() != TokenType.EOF ||
                 tokens.subList(0, tokens.size() - 1).stream().anyMatch(t -> t.type() == TokenType.EOF)) {
             throw new IllegalArgumentException("A entrada deve terminar com exatamente um EOF.");
         }
-        CstNode root = new CstNode(grammar.start());
-        Deque<Frame> stack = new ArrayDeque<>();
+        DerivationTreeNode root = new DerivationTreeNode(grammar.start());
+        Stack<Frame> stack = new Stack<>();
         stack.push(new Frame(Grammar.EOF, null));
         stack.push(new Frame(grammar.start(), root));
         List<Diagnostic> errors = new ArrayList<>();
@@ -48,10 +48,10 @@ public final class Parser {
             if (production != null) {
                 log(trace, tracing, stack, token, production.toString());
                 stack.pop();
-                if (production.right().isEmpty()) top.node().add(new CstNode(Grammar.EPSILON));
+                if (production.right().isEmpty()) top.node().add(new DerivationTreeNode(Grammar.EPSILON));
                 List<Frame> children = new ArrayList<>();
                 for (String childSymbol : production.right()) {
-                    CstNode child = new CstNode(childSymbol);
+                    DerivationTreeNode child = new DerivationTreeNode(childSymbol);
                     top.node().add(child);
                     children.add(new Frame(childSymbol, child));
                 }
@@ -75,13 +75,14 @@ public final class Parser {
             }
             // Modo pânico: sincroniza com FOLLOW ou com o restante da pilha.
             // Cada passo consome um token ou remove um símbolo: há progresso até EOF.
+            List<Frame> framesBelowTop = fromTopToBottom(stack).stream().skip(1).toList();
             Set<String> synchronization = new LinkedHashSet<>(
-                    first.ofSequence(stack.stream().skip(1).map(Frame::symbol).toList()));
+                    first.ofSequence(framesBelowTop.stream().map(Frame::symbol).toList()));
             synchronization.remove(Grammar.EPSILON);
             if (nonTerminal) synchronization.addAll(follow.of(symbol));
             // Também preserva um token que pode iniciar uma construção mais adiante na pilha,
             // por exemplo, o próximo comando após um ponto e vírgula ausente.
-            stack.stream().skip(1).map(Frame::symbol).forEach(s -> {
+            framesBelowTop.stream().map(Frame::symbol).forEach(s -> {
                 if (grammar.isNonTerminal(s)) synchronization.addAll(table.expected(s));
                 else synchronization.add(s);
             });
@@ -100,9 +101,20 @@ public final class Parser {
         return new ParseResult(root, errors, trace);
     }
 
-    private void log(List<TraceStep> trace, boolean enabled, Deque<Frame> stack, Token token, String action) {
+    private void log(List<TraceStep> trace, boolean enabled, Stack<Frame> stack, Token token, String action) {
         if (enabled) trace.add(new TraceStep(trace.size() + 1,
-                stack.stream().map(Frame::symbol).toList(), display(token), action));
+                fromTopToBottom(stack).stream().map(Frame::symbol).toList(), display(token), action));
+    }
+
+    private List<Frame> fromTopToBottom(Stack<Frame> stack) {
+        List<Frame> frames = new ArrayList<>();
+
+        // Stack itera da base ao topo; invertemos para obter o topo primeiro.
+        for (int i = stack.size() - 1; i >= 0; i--) {
+            frames.add(stack.get(i));
+        }
+
+        return frames;
     }
 
     private String display(Token token) {

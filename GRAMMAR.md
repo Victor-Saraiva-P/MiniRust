@@ -42,6 +42,7 @@ O primeiro não terminal é o símbolo inicial. Os terminais literais estão ent
 <primario> ::= IDENT <apos_ident_expressao> | NUM
              | "true" | "false" | "(" <expressao> ")"
 <apos_ident_expressao> ::= "(" <argumentos_opt> ")" | ε
+<mutexes> ::= "mut" | ε
 ```
 
 ## Convenções léxicas

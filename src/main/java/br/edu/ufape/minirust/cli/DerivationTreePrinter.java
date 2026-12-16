@@ -1,18 +1,18 @@
 package br.edu.ufape.minirust.cli;
 
-import br.edu.ufape.minirust.parser.CstNode;
+import br.edu.ufape.minirust.parser.DerivationTreeNode;
 import java.io.PrintStream;
 import java.util.ArrayDeque;
 
-final class CstPrinter {
-    private record Entry(CstNode node, String prefix, boolean last, boolean root) {}
+final class DerivationTreePrinter {
+    private record Entry(DerivationTreeNode node, String prefix, boolean last, boolean root) {}
 
-    static void print(CstNode root, PrintStream out) {
+    static void print(DerivationTreeNode root, PrintStream out) {
         var stack = new ArrayDeque<Entry>();
         stack.push(new Entry(root, "", true, true));
         while (!stack.isEmpty()) {
             Entry entry = stack.pop();
-            CstNode node = entry.node();
+            DerivationTreeNode node = entry.node();
             String branch = entry.root() ? "" : entry.last() ? "└── " : "├── ";
             String token = node.getToken() == null ? "" : " [" + node.getToken().lexeme()
                     + " @ " + node.getToken().line() + ":" + node.getToken().column() + "]";

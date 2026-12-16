@@ -31,10 +31,10 @@ Os conjuntos e a tabela reais podem ser exibidos com --first, --follow e --table
 5. Quando não há correspondência, registra diagnóstico e tenta recuperar.
 6. Ao encontrar $ no topo e na entrada, conclui. Só aceita se não houve erros.
 
-Cada expansão gera filhos na CST em ordem gramatical, inclusive ε. Cada terminal consumido recebe seu token. O trace opcional guarda o estado da pilha antes de cada ação.
+Cada expansão gera filhos na árvore de derivação em ordem gramatical, inclusive ε. Cada terminal consumido recebe seu token. O trace opcional guarda o estado da pilha antes de cada ação.
 
 ## Recuperação em modo pânico
 
 Células vazias e terminais incompatíveis geram diagnóstico com token encontrado, conjunto esperado e posição. O parser procura um ponto de sincronização baseado em FOLLOW, nos símbolos restantes na pilha e em EOF. Descarta tokens ou desempilha símbolos até retomar o reconhecimento; não modifica o código-fonte e nunca aceita uma entrada recuperada como válida.
 
-A recuperação é heurística: pode gerar diagnósticos adicionais e a CST resultante é parcial. Diagnósticos em cascata no mesmo token são agrupados, priorizando símbolos obrigatórios quando a recuperação atravessa produções opcionais. A análise semântica não é realizada.
+A recuperação é heurística: pode gerar diagnósticos adicionais e a árvore de derivação resultante é parcial. Diagnósticos em cascata no mesmo token são agrupados, priorizando símbolos obrigatórios quando a recuperação atravessa produções opcionais. A análise semântica não é realizada.

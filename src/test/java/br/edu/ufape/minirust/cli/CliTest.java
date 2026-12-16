@@ -43,18 +43,24 @@ class CliTest {
     }
 
     @Test void lexicalFailureStillPrintsRequestedTokensButNotSyntax() {
-        assertEquals(1, run("examples/invalid/lexical-error.mr", "--tokens", "--trace", "--cst"));
+        assertEquals(1, run("examples/invalid/lexical-error.mr", "--tokens", "--trace", "--derivation-tree"));
         assertTrue(stdout().contains("Tokens:"));
         assertTrue(stderr().contains("erro léxico"));
         assertTrue(stderr().contains("Análise sintática não iniciada devido a erros léxicos."));
         assertFalse(stdout().contains("Rastreamento"));
-        assertFalse(stdout().contains("CST:"));
+        assertFalse(stdout().contains("Árvore de derivação:"));
+    }
+
+    @Test void legacyCstOptionStillPrintsDerivationTree() {
+        assertEquals(0, run("examples/valid/expressions.mr", "--cst"));
+        assertTrue(stdout().contains("Árvore de derivação:"));
+        assertEquals("", stderr());
     }
 
     @Test void syntaxFailurePrintsPartialTreeAndDiagnostics() {
-        assertEquals(1, run("examples/invalid/syntax-error.mr", "--cst"));
+        assertEquals(1, run("examples/invalid/syntax-error.mr", "--derivation-tree"));
         assertTrue(stdout().contains("Análise léxica concluída com sucesso."));
-        assertTrue(stdout().contains("CST parcial (contém recuperação de erros):"));
+        assertTrue(stdout().contains("Árvore de derivação parcial (contém recuperação de erros):"));
         assertTrue(stderr().contains("erro sintático"));
         assertTrue(stderr().contains("Análise sintática concluída com erros."));
     }

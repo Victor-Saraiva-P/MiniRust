@@ -1,4 +1,8 @@
-// Demonstra todos os comandos e operadores exigidos na primeira VA.
+// Aqui um comentário de linha.
+/*
+ * Exemplo de comentário de bloco.
+ * O analisador léxico ignora.
+ */
 fn calcular(a: i32, b: i32) -> i32 {
     return (a + b) * 2 - 4 / 2;
 }

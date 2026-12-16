@@ -8,14 +8,14 @@ import java.util.List;
 
 @Getter
 @RequiredArgsConstructor
-public final class CstNode {
+public final class DerivationTreeNode {
     private final String symbol;
-    private final List<CstNode> children = new ArrayList<>();
+    private final List<DerivationTreeNode> children = new ArrayList<>();
     private Token token;
     private boolean recovered;
 
-    public List<CstNode> getChildren() { return List.copyOf(children); }
-    void add(CstNode child) { children.add(child); }
+    public List<DerivationTreeNode> getChildren() { return List.copyOf(children); }
+    void add(DerivationTreeNode child) { children.add(child); }
     void match(Token token) { this.token = token; }
     void markRecovered() { recovered = true; }
 }

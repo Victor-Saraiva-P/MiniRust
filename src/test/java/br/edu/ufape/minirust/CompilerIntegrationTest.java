@@ -34,8 +34,8 @@ class CompilerIntegrationTest {
         var output = new ByteArrayOutputStream();
         var error = new ByteArrayOutputStream();
         assertEquals(0, Main.run(new String[]{"examples/valid/complete.mr", "--tokens", "--symbols", "--first", "--follow",
-                "--table", "--trace", "--cst"}, new PrintStream(output), new PrintStream(error)));
-        for (String expected : new String[]{"Tokens:", "Tabela de símbolos", "FIRST(", "FOLLOW(", "M[", "Aceitar", "CST:"})
+                "--table", "--trace", "--derivation-tree"}, new PrintStream(output), new PrintStream(error)));
+        for (String expected : new String[]{"Tokens:", "Tabela de símbolos", "FIRST(", "FOLLOW(", "M[", "Aceitar", "Árvore de derivação:"})
             assertTrue(output.toString().contains(expected), expected);
         assertEquals(1, Main.run(new String[]{"examples/invalid/syntax-error.mr"}, new PrintStream(output), new PrintStream(error)));
         assertTrue(error.toString().contains("erro sintático"));

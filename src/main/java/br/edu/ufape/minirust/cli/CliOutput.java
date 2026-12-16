@@ -66,9 +66,9 @@ final class CliOutput {
             syntax.trace().forEach(t -> out.printf("%d | %s | %s | %s%n",
                     t.step(), t.stack(), t.lookahead(), t.action()));
         }
-        if (options.has("--cst")) {
-            out.println(syntax.success() ? "CST:" : "CST parcial (contém recuperação de erros):");
-            CstPrinter.print(syntax.root(), out);
+        if (options.has("--derivation-tree")) {
+            out.println(syntax.success() ? "Árvore de derivação:" : "Árvore de derivação parcial (contém recuperação de erros):");
+            DerivationTreePrinter.print(syntax.root(), out);
         }
         printDiagnostics(options.file(), source, syntax.diagnostics());
 
@@ -93,6 +93,6 @@ final class CliOutput {
         out.println("Uso: java -jar target/minirust.jar <arquivo.mr> [opções]");
         out.println("--tokens   Exibe os tokens\n--symbols  Exibe a tabela de símbolos");
         out.println("--first    Exibe FIRST\n--follow   Exibe FOLLOW\n--table    Exibe a tabela LL(1)");
-        out.println("--trace    Rastreia o parser\n--cst      Exibe a CST\n--help     Exibe esta ajuda");
+        out.println("--trace    Rastreia o parser\n--derivation-tree  Exibe a árvore de derivação (--cst é um alias)\n--help     Exibe esta ajuda");
     }
 }

@@ -18,12 +18,12 @@ O enunciado da professora Maria Sibaldo solicita a implementação dos analisado
 
 O programa examples/valid/complete.mr reúne todas as construções. ParserTest contém testes parametrizados por comando e operador; CompilerIntegrationTest testa os exemplos e a CLI. LexerTest verifica padrões, maximal munch, comentários e diagnósticos. Os testes de gramática verificam FIRST, FOLLOW, tabela e conflitos.
 
-A tabela de símbolos preliminar, a CST, os diagnósticos e o trace complementam a entrega. A análise semântica pertence à segunda VA, portanto o analisador aceita sintaticamente, por exemplo, let x: i32 = true;.
+A tabela de símbolos preliminar, a árvore de derivação, os diagnósticos e o trace complementam a entrega. A análise semântica pertence à segunda VA, portanto o analisador aceita sintaticamente, por exemplo, let x: i32 = true;.
 
 ## Demonstração
 
 1. Executar mvn clean verify.
 2. Executar o JAR com complete.mr e --tokens --symbols.
 3. Exibir --first --follow --table para demonstrar a geração LL(1).
-4. Demonstrar --trace --cst com um programa curto.
+4. Demonstrar --trace --derivation-tree com um programa curto.
 5. Executar lexical-error.mr e syntax-error.mr para mostrar os diagnósticos e a recuperação.

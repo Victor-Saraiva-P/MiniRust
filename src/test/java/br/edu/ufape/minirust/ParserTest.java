@@ -1,7 +1,7 @@
 package br.edu.ufape.minirust;
 
 import br.edu.ufape.minirust.lexer.Token;
-import br.edu.ufape.minirust.parser.CstNode;
+import br.edu.ufape.minirust.parser.DerivationTreeNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -43,7 +43,7 @@ class ParserTest {
         assertFalse(result.syntax().orElseThrow().success(), source);
     }
 
-    @Test void cstPreservesAllTokensAndEpsilon() {
+    @Test void derivationTreePreservesAllTokensAndEpsilon() {
         var result = TestSupport.COMPILER.compile("fn f() {}", true);
         var root = result.syntax().orElseThrow().root();
         List<Token> leaves = new ArrayList<>();
@@ -54,12 +54,12 @@ class ParserTest {
         assertEquals("Aceitar", result.syntax().orElseThrow().trace().getLast().action());
     }
 
-    private void collect(CstNode node, List<Token> tokens) {
+    private void collect(DerivationTreeNode node, List<Token> tokens) {
         if (node.getToken() != null) tokens.add(node.getToken());
         node.getChildren().forEach(child -> collect(child, tokens));
     }
 
-    private boolean contains(CstNode node, String symbol) {
+    private boolean contains(DerivationTreeNode node, String symbol) {
         return node.getSymbol().equals(symbol) || node.getChildren().stream().anyMatch(c -> contains(c, symbol));
     }
 }

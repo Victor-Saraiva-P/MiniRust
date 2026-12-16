@@ -13,9 +13,6 @@ public final class Lexer {
     private static final Pattern LINE_COMMENT = Pattern.compile("//[^\\r\\n]*");
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/");
     private static final Pattern INVALID_STRING = Pattern.compile("\"[^\"\\r\\n]*(?:\"|(?=\\r|\\n|\\z))");
-    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
-    private static final Pattern NUMBER = Pattern.compile("[0-9]+");
-    private static final Pattern PRINT_FORMAT = Pattern.compile(Pattern.quote("\"{}\""));
 
     private static final List<Rule> RULES = rules();
 
@@ -24,14 +21,9 @@ public final class Lexer {
         rules.add(new Rule(null, WHITESPACE));
         rules.add(new Rule(null, LINE_COMMENT));
         rules.add(new Rule(null, BLOCK_COMMENT));
-        // Em empate, palavras-chave têm prioridade sobre IDENT.
         for (TokenType type : TokenType.values()) {
-            if (type.isLiteral()) rules.add(new Rule(type, Pattern.compile(Pattern.quote(type.getGrammarSymbol()))));
+            if (type != TokenType.EOF) rules.add(new Rule(type, type.getPattern()));
         }
-        // Padrões próprios, após as palavras-chave para preservar a prioridade em empates.
-        rules.add(new Rule(TokenType.IDENT, IDENTIFIER));
-        rules.add(new Rule(TokenType.NUM, NUMBER));
-        rules.add(new Rule(TokenType.FORMATO, PRINT_FORMAT));
         return List.copyOf(rules);
     }
 
